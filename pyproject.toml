@@ -1,0 +1,22 @@
+[project]
+name = "lrm"
+version = "0.4.4"
+description = "CLI tool for building, managing, and deploying LMS plugin repositories"
+requires-python = ">=3.11"
+dependencies = []  # stdlib-only; requests is optional for Netlify
+
+[project.optional-dependencies]
+netlify = ["requests"]
+
+[project.scripts]
+lrm = "lrm.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["lrm", "lrm.*"]
+
+[tool.setuptools.package-data]
+lrm = ["*.py"]
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"

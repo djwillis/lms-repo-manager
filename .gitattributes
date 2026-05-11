@@ -1,0 +1,10 @@
+# Auto-detect text files, normalise line endings
+* text=auto
+
+# Python files
+*.py text diff=python
+*.toml text
+
+# Documentation
+*.md text diff=markdown
+LICENSE text
