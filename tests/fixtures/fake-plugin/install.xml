@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<extension>
+    <id>TestPlugin</id>
+    <name>Test Plugin</name>
+    <version>1.0.0-test</version>
+    <creator>TestAuthor</creator>
+    <module>Plugins::TestPlugin::Plugin</module>
+    <description>A test plugin for unit testing</description>
+</extension>

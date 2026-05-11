@@ -1,0 +1,21 @@
+[repo]
+title = "Integration Test Repo"
+
+[plugins]
+TestPlugin = "tests/fixtures/fake-plugin"
+
+[channels.dev]
+file = "dev.xml"
+title = "Dev"
+
+[profiles.local]
+url = "http://localhost:7890"
+output = "output/local"
+
+[pool]
+keep = 5
+
+[defaults]
+profile = "local"
+channel = "dev"
+keep = 3

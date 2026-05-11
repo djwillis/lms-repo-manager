@@ -1,0 +1,30 @@
+[repo]
+title = "Test Plugins"
+
+[plugins]
+SlimPing = "../SlimPing"
+Bookish = "plugins/Bookish"
+
+[channels.stable]
+file = "lms-repo.xml"
+title = "Stable"
+
+[channels.dev]
+file = "dev.xml"
+title = "Development"
+
+[profiles.local]
+url = "http://localhost:7890"
+output = "output/local"
+
+[profiles.prod]
+url = "https://example.com"
+output = "output/prod"
+
+[pool]
+keep = 5
+
+[defaults]
+profile = "local"
+channel = "dev"
+keep = 3

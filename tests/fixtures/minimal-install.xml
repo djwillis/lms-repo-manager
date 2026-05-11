@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<extension>
+    <id>SlimPing</id>
+    <name>PLUGIN_SLIMPING</name>
+    <version>0.2.0071-dev</version>
+    <creator>DJWillis</creator>
+    <module>Plugins::SlimPing::Plugin</module>
+    <email>test@example.com</email>
+    <description>An OpenSubsonic API gateway</description>
+</extension>
