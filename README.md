@@ -1,20 +1,20 @@
 # lrm — LMS Repo Manager
 
-CLI tool for building, managing, and deploying Lyrion Music Server plugin repositories.
+Python CLI tool for building, managing, and deploying Lyrion Music Server plugin repositories.
 
 Build once, promote the exact same artifact to any profile. Supports multi-plugin
 workspaces, per-plugin repo metadata, auto-versioning, and local serving for LMS
 testing.
 
-Built for my own workflow developing Bookish and SlimPing, hosting my own small
-local and dev repos.
+Built for my own workflow developing Bookish and SlimPing and other plugings, hosting my own small
+local and dev repos and giving me something ready to copy to a web server for testers to add to LMS.
 
 ## Install
 
 Requires Python 3.11+.
 
 Modern Python distributions enforce PEP 668. System-wide `pip install` is blocked
-by default — use a virtual environment:
+by default - use a virtual environment:
 
 ```bash
 python3 -m venv .venv
@@ -43,7 +43,9 @@ pip install -e '.[netlify]'
 lrm init
 
 # Edit workspace.toml — set plugin paths, profile URLs, and optional metadata
-# Build all plugins with auto-version-bump, promote, and serve
+# workspace-sample.toml is similar to what I use myself
+
+# Build all plugins with auto-version-bump from last version, promote, and serve
 lrm build --all --serve
 
 # Promote the latest pool builds to production (both channels at once)
@@ -68,7 +70,7 @@ SlimPing = "../lms-opensubsonic/SlimPing"
 # Extended form — set the title and description shown in the LMS plugin manager
 [plugins.Bookish]
 path = "../lms-abs-bookish/Audiobookshelf"
-title = "Bookish - Audiobookshelf for LMS"
+title = "Bookish - Use Audiobookshelf in LMS"
 desc = "Browse and listen to your Audiobookshelf library through Lyrion Music Server."
 
 [channels.stable]
@@ -144,6 +146,12 @@ Examples: `0.3.0017-dev` → `0.3.0018-dev`, `1.0.0` → `1.0.1`.
 # Run tests
 python3 -m pytest tests/ -v
 ```
+
+## More info on the LMS XML files for Plugins and Extentions (Repos)
+
+Just some notes (that may not be 100% correct) I put togehter on the formats and fields used.
+
+[docs/LMS-XML-FORMATS.md](docs/LMS-XML-FORMATS.md)
 
 ## Licence
 
