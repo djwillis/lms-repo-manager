@@ -1,0 +1,41 @@
+[repo]
+title = "Distant-Earth LMS Plugins"
+
+# Extended form with repo title/description:                                                                                                                                                                                          
+[plugins.SlimPing]                                                                                                                                                                                                                    
+path = "../lms-opensubsonic/SlimPing"                                                                                                                                                                                                 
+title = "SlimPing - OpenSubsonic API gateway for Lyrion"                                                                                                                                                                              
+desc = "SlimPing exposes an OpenSubsonic REST API so that Subsonic-compatible clients can browse and stream your LMS library."                                                                                                        
+                                                                                                                                                                                                                                      
+[plugins.Bookish]                                                                                                                                                                                                                     
+path = "../lms-abs-bookish/Audiobookshelf"                                                                                                                                                                                            
+title = "Bookish - Use Audiobookshelf inside LMS"                                                                                                                                                                                            
+desc = "Browse and listen to your Audiobookshelf library through Lyrion Music Server."               
+
+[channels.stable]
+file = "lms-repo.xml"
+title = "Distant-Earth LMS Plugins"
+
+[channels.personal]
+file = "personal.xml"
+title = "Distant-Earth LMS Personal Builds"
+
+[channels.dev]
+file = "dev.xml"
+title = "Distant-Earth LMS Development Builds"
+
+[profiles.local]
+url = "http://localhost:12345"
+output = "output/local"
+
+[profiles.prod]
+url = "https://my.reposerver.com"
+output = "output/prod"
+
+[pool]
+keep = 10   # auto-clean after each build, keep last N per plugin
+
+[defaults]
+profile = "local"
+channel = "stable"
+keep = 3

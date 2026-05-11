@@ -1,0 +1,61 @@
+"""Workspace configuration loading from TOML."""
+import os
+import tomllib
+
+
+def load_config(path):
+    """Load and validate a workspace.toml file.
+
+    Returns a dict with keys: repo, plugins, channels, profiles, pool, defaults.
+    Plugin paths are resolved to absolute paths relative to the config file.
+    """
+    with open(path, 'rb') as f:
+        raw = tomllib.load(f)
+
+    config_dir = os.path.dirname(os.path.abspath(path))
+
+    plugins = raw.get('plugins', {})
+    resolved_plugins = {}
+    for name, value in plugins.items():
+        if isinstance(value, str):
+            resolved_plugins[name] = {
+                'path': os.path.normpath(os.path.join(config_dir, value)),
+            }
+        elif isinstance(value, dict):
+            resolved_plugins[name] = {
+                'path': os.path.normpath(
+                    os.path.join(config_dir, value['path'])
+                ),
+                'title': value.get('title'),
+                'desc': value.get('desc'),
+            }
+        else:
+            raise ValueError(
+                f'Plugin {name}: expected a string path or a table with path/title/desc'
+            )
+
+    channels = raw.get('channels', {})
+    profiles = raw.get('profiles', {})
+
+    for pname, pdata in profiles.items():
+        if 'output' in pdata and not os.path.isabs(pdata['output']):
+            pdata['output'] = os.path.normpath(
+                os.path.join(config_dir, pdata['output'])
+            )
+
+    pool = raw.get('pool', {})
+
+    defaults = raw.get('defaults', {})
+    defaults.setdefault('profile', 'local')
+    defaults.setdefault('channel', 'stable')
+    defaults.setdefault('keep', 3)
+
+    return {
+        'repo': raw.get('repo', {}),
+        'plugins': resolved_plugins,
+        'channels': channels,
+        'profiles': profiles,
+        'pool': pool,
+        'defaults': defaults,
+        '_workspace_dir': config_dir,
+    }
