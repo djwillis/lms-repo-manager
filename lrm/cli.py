@@ -57,8 +57,13 @@ def cmd_build(args, config):
 
 def _build_one(plugin_id, plugin_path, profile, channel, config, pool_dir,
                version=None):
+    # Version semantics:
+    #   - explicit `version` argument  -> use that exact value, and after a
+    #     successful build (+ promote, if requested) write it back to the
+    #     source install.xml so subsequent builds start from this value.
+    #   - no version argument          -> auto-bump the version already in
+    #     install.xml; on success the bumped value is written back.
     if version:
-        # Explicit version given -- use as-is
         pass
     else:
         current = _read_plugin_version(plugin_path)
@@ -70,11 +75,6 @@ def _build_one(plugin_id, plugin_path, profile, channel, config, pool_dir,
     zip_path = build_plugin(plugin_id, version, config, pool_dir)
     print(f'Built: {zip_path}')
 
-    # Write the new version back to the source install.xml so the next
-    # auto-bump reads this as the base.
-    from lrm.xmlgen import inject_version
-    inject_version(os.path.join(plugin_path, 'install.xml'), version)
-
     removed = auto_clean_pool(config, pool_dir)
     if removed:
         print(f'Cleaned {len(removed)} old pool entries')
@@ -83,11 +83,17 @@ def _build_one(plugin_id, plugin_path, profile, channel, config, pool_dir,
         do_promote(plugin_id, version, profile, channel, config, pool_dir)
         print(f'Promoted {plugin_id} {version} to {profile}/{channel}')
         # Auto-clean profile output, keeping last N per plugin
-        profile_keep = config.get('defaults', {}).get('keep', 2)
+        profile_keep = config.get('defaults', {}).get('keep', 3)
         from lrm.pool import clean_pool
         removed_prof = clean_pool(config['profiles'][profile]['output'], profile_keep)
         if removed_prof:
             print(f'Cleaned {len(removed_prof)} old entries from {profile}')
+
+    # Persist the version to the source install.xml only after the full
+    # pipeline has succeeded, so a failure mid-promote does not leave the
+    # source tree advanced past what is actually published.
+    from lrm.xmlgen import inject_version
+    inject_version(os.path.join(plugin_path, 'install.xml'), version)
 
 
 def _read_plugin_version(plugin_path):
@@ -437,7 +443,7 @@ def _cmd_init(args):
         [defaults]
         profile = "local"
         channel = "dev"
-        keep = 2    # default for profile output cleaning
+        keep = 3    # default for profile output cleaning
     ''')
 
     os.makedirs(target_dir, exist_ok=True)
