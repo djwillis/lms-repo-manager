@@ -48,6 +48,18 @@ def remove(plugin_id, profile_name, channel_name, config, profile_dir_override=N
     profile = config['profiles'][profile_name]
     output_dir = profile_dir_override or profile['output']
 
+    # Sweep any stragglers from an interrupted previous remove(): a kill between
+    # the rename and the restore step would otherwise strand these files.
+    try:
+        for entry in os.listdir(output_dir):
+            if entry.endswith('.tmp-remove'):
+                try:
+                    os.remove(os.path.join(output_dir, entry))
+                except OSError:
+                    pass
+    except OSError:
+        pass
+
     if channel_name:
         channels_to_remove_from = {channel_name: config['channels'][channel_name]}
     else:
@@ -152,7 +164,7 @@ def _copy_plugin_icon(plugin_id, config, output_dir):
 
 
 def _copy_inc_repo(config, output_dir):
-    """Copy inc_repo/ directory contents into the profile output."""
+    """Copy inc_repo/ directory contents (recursively) into the profile output."""
     ws_dir = config.get('_workspace_dir')
     if not ws_dir:
         return
@@ -162,5 +174,7 @@ def _copy_inc_repo(config, output_dir):
     for name in os.listdir(inc_dir):
         src = os.path.join(inc_dir, name)
         dst = os.path.join(output_dir, name)
-        if os.path.isfile(src):
+        if os.path.isdir(src):
+            shutil.copytree(src, dst, dirs_exist_ok=True)
+        elif os.path.isfile(src):
             shutil.copy2(src, dst)
