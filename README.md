@@ -156,3 +156,7 @@ Just some notes (that may not be 100% correct) I put togehter on the formats and
 ## Licence
 
 GPL3
+
+## Note
+
+LLM assisted as honestly, I am lazy and it helped me quickly turn my existing scrappy scripts into something presentable and potentially more generalised.
