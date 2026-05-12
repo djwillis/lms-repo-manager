@@ -59,10 +59,10 @@ def build_plugin(plugin_id, version, config, pool_dir):
                     if file.endswith('.pyc'):
                         continue
                     file_path = os.path.join(root, file)
-                    arcname = os.path.join(
-                        src_folder,
-                        os.path.relpath(file_path, start=staging),
+                    rel = os.path.relpath(file_path, start=staging).replace(
+                        os.sep, '/'
                     )
+                    arcname = f'{src_folder}/{rel}'
                     zf.write(file_path, arcname)
 
         return zip_path
