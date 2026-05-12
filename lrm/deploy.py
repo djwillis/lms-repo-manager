@@ -56,8 +56,13 @@ def deploy(profile_dir, netlify=False, site_id=None, token=None):
         }
 
         print(f'Deploying {profile_dir} to Netlify site {site_id}...')
-        with open(deploy_zip_path, 'rb') as f:
-            response = requests.post(api_url, headers=headers, data=f)
+        try:
+            with open(deploy_zip_path, 'rb') as f:
+                response = requests.post(
+                    api_url, headers=headers, data=f, timeout=120,
+                )
+        except requests.RequestException as e:
+            raise RuntimeError(f'Netlify deploy failed: {e}') from e
 
         if response.status_code in (200, 201):
             data = response.json()
