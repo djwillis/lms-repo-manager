@@ -35,10 +35,23 @@ def load_config(path):
             )
 
     channels = raw.get('channels', {})
-    profiles = raw.get('profiles', {})
+    for ch_name, ch in channels.items():
+        if not isinstance(ch, dict) or 'file' not in ch:
+            raise ValueError(
+                f"Channel '{ch_name}' is missing required key 'file' "
+                "(the manifest filename, e.g. 'lms-repo.xml')."
+            )
 
+    profiles = raw.get('profiles', {})
     for pname, pdata in profiles.items():
-        if 'output' in pdata and not os.path.isabs(pdata['output']):
+        if not isinstance(pdata, dict):
+            raise ValueError(f"Profile '{pname}' must be a table.")
+        for key in ('url', 'output'):
+            if key not in pdata:
+                raise ValueError(
+                    f"Profile '{pname}' is missing required key '{key}'."
+                )
+        if not os.path.isabs(pdata['output']):
             pdata['output'] = os.path.normpath(
                 os.path.join(config_dir, pdata['output'])
             )
