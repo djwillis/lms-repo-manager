@@ -2,44 +2,85 @@
 import hashlib
 import os
 import re
+import sys
 import zipfile
 import xml.etree.ElementTree as ET
+
+
+# Plugin filename grammar: <plugin-id>-<version>.zip where <version> begins with
+# a digit run followed by at least one dotted segment, optionally suffixed by a
+# pre-release tag (e.g. "-dev", ".rc1"). Anchored on .zip and the digit-dot
+# prefix so plugin IDs containing hyphens still split correctly.
+_ZIP_FILENAME_RE = re.compile(
+    r'^(.+)-(\d+(?:\.\d+)+(?:[-.][A-Za-z0-9._-]+)?)\.zip$'
+)
+
+
+def parse_zip_filename(filename):
+    """Extract (plugin_id, version) from a plugin zip filename.
+
+    Returns (None, None) if the filename does not match the expected shape.
+    """
+    m = _ZIP_FILENAME_RE.match(filename)
+    if m:
+        return m.group(1), m.group(2)
+    return None, None
+
+
+def _extract_meta(root):
+    def _text(tag):
+        el = root.find(tag)
+        return el.text if el is not None else None
+
+    return {
+        'id': _text('id'),
+        'version': _text('version') or '0.0.1',
+        'creator': _text('creator') or 'Unknown',
+        'title': _text('name') or _text('id') or 'Unknown',
+        'desc': _text('description') or '',
+        'icon': _text('icon'),
+        'module': _text('module'),
+    }
 
 
 def read_install_xml(path):
     """Extract plugin metadata from an install.xml file.
 
-    Returns a dict with keys: id, version, creator, name, desc.
+    Returns a dict with keys: id, version, creator, title, desc, icon, module.
     Returns None if the file does not exist or cannot be parsed.
     """
     try:
         tree = ET.parse(path)
-        root = tree.getroot()
-
-        def _text(tag):
-            el = root.find(tag)
-            return el.text if el is not None else None
-
-        return {
-            'id': _text('id'),
-            'version': _text('version') or '0.0.1',
-            'creator': _text('creator') or 'Unknown',
-            'name': _text('name') or _text('id') or 'Unknown',
-            'desc': _text('description') or '',
-            'icon': _text('icon'),
-        }
+        return _extract_meta(tree.getroot())
     except (ET.ParseError, FileNotFoundError, OSError):
         return None
 
 
+_VERSION_TAG_RE = re.compile(r'(<version>)([^<]*)(</version>)')
+
+
 def inject_version(path, version):
-    """Update the version tag in an install.xml file."""
-    tree = ET.parse(path)
-    root = tree.getroot()
-    version_tag = root.find('version')
-    if version_tag is not None:
-        version_tag.text = version
-        tree.write(path, encoding='utf-8', xml_declaration=True)
+    """Replace the contents of the <version> tag in an install.xml file.
+
+    Operates as a textual replacement rather than an ElementTree round-trip so
+    comments, whitespace, and attribute ordering in the source XML are
+    preserved.
+    """
+    with open(path, 'r', encoding='utf-8') as f:
+        content = f.read()
+    new_content, n = _VERSION_TAG_RE.subn(
+        lambda m: m.group(1) + version + m.group(3),
+        content, count=1,
+    )
+    if n == 0:
+        print(
+            f"Warning: no <version> tag found in {path}; not updated",
+            file=sys.stderr,
+        )
+        return
+    if new_content != content:
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(new_content)
 
 
 def _sha1(path):
@@ -59,32 +100,10 @@ def _read_metadata_from_zip(zip_path):
                 if name.endswith('/install.xml'):
                     with zf.open(name) as f:
                         tree = ET.parse(f)
-                        root = tree.getroot()
-
-                        def _text(tag):
-                            el = root.find(tag)
-                            return el.text if el is not None else None
-
-                        return {
-                            'id': _text('id'),
-                            'version': _text('version') or '0.0.1',
-                            'creator': _text('creator') or 'Unknown',
-                            'title': _text('name') or _text('id') or 'Unknown',
-                            'desc': _text('description') or '',
-                            'icon': _text('icon'),
-                            'module': _text('module'),
-                        }
+                        return _extract_meta(tree.getroot())
     except (ET.ParseError, zipfile.BadZipFile, KeyError, OSError):
         pass
     return None
-
-
-def _parse_zip_filename(filename):
-    """Extract plugin ID and version from a zip filename like SlimPing-0.2.0071-dev.zip."""
-    m = re.match(r'^(.+)-(\d+\..+)\.zip$', filename)
-    if m:
-        return m.group(1), m.group(2)
-    return None, None
 
 
 def _is_string_token(text):
@@ -138,11 +157,19 @@ def generate_repo_xml(output_dir, channel, profile, repo_title, plugins=None):
         if meta is None:
             continue
 
+        uuid = meta.get('id')
+        if not uuid:
+            print(
+                f"Warning: skipping {entry} -- install.xml has no <id> "
+                "(UUID is required for the repository manifest).",
+                file=sys.stderr,
+            )
+            continue
+
         mtime = os.path.getmtime(zip_path)
-        uuid = meta['id']
         if uuid not in by_uuid or mtime > by_uuid[uuid][0]:
             # Derive a human-readable name from the zip filename
-            pkg_name, _ = _parse_zip_filename(entry)
+            pkg_name, _ = parse_zip_filename(entry)
             by_uuid[uuid] = (mtime, entry, meta, pkg_name)
 
     # Emit one entry per UUID (latest version)

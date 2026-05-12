@@ -1,9 +1,8 @@
 """Profile management -- promote, remove, and list plugins in output profiles."""
 import os
-import re
 import shutil
 import xml.etree.ElementTree as ET
-from lrm.xmlgen import generate_repo_xml, read_install_xml
+from lrm.xmlgen import generate_repo_xml, parse_zip_filename, read_install_xml
 
 
 def _find_zip_in_pool(pool_dir, plugin_id, version):
@@ -122,9 +121,9 @@ def list_profile(output_dir):
         for entry in os.listdir(output_dir):
             if not entry.endswith('.zip'):
                 continue
-            m = re.match(r'^(.+)-(\d+\..+)\.zip$', entry)
-            if m:
-                result[m.group(1)] = m.group(2)
+            pid, ver = parse_zip_filename(entry)
+            if pid:
+                result[pid] = ver
     except OSError:
         pass
     return result

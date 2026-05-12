@@ -1,6 +1,7 @@
 """Pool management -- immutable build artifact storage."""
 import os
-import re
+
+from lrm.xmlgen import parse_zip_filename
 
 
 def get_pool_path(config):
@@ -23,9 +24,9 @@ def list_pool(pool_dir):
 
 
 def _get_plugin_id_from_zip(filename):
-    """Extract the plugin ID from a zip filename like SlimPing-0.2.0071-dev.zip."""
-    m = re.match(r'^(.+)-(\d+\.\d+\.\d+.*?)\.zip$', filename)
-    return m.group(1) if m else None
+    """Extract the plugin ID from a zip filename."""
+    pid, _ = parse_zip_filename(filename)
+    return pid
 
 
 def clean_pool(pool_dir, keep):

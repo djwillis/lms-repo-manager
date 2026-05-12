@@ -13,7 +13,7 @@ class TestReadInstallXml:
         assert result['id'] == 'SlimPing'
         assert result['version'] == '0.2.0071-dev'
         assert result['creator'] == 'DJWillis'
-        assert result['name'] == 'PLUGIN_SLIMPING'
+        assert result['title'] == 'PLUGIN_SLIMPING'
         assert result['desc'] == 'An OpenSubsonic API gateway'
 
     def test_nonexistent_file(self):
