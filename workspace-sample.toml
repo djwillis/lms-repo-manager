@@ -6,6 +6,9 @@ title = "Distant-Earth LMS Plugins"
 path = "../lms-opensubsonic/SlimPing"                                                                                                                                                                                                 
 title = "SlimPing - OpenSubsonic API gateway for Lyrion"                                                                                                                                                                              
 desc = "SlimPing exposes an OpenSubsonic REST API so that Subsonic-compatible clients can browse and stream your LMS library."                                                                                                        
+homepage = "https://slimping.example.com/"
+repo = "https://github.com/you/lms-slimping"
+license = "GPL-3.0-or-later"
                                                                                                                                                                                                                                       
 [plugins.Bookish]                                                                                                                                                                                                                     
 path = "../lms-abs-bookish/Audiobookshelf"                                                                                                                                                                                            

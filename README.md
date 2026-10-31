@@ -72,6 +72,9 @@ SlimPing = "../lms-opensubsonic/SlimPing"
 path = "../lms-abs-bookish/Audiobookshelf"
 title = "Bookish - Use Audiobookshelf in LMS"
 desc = "Browse and listen to your Audiobookshelf library through Lyrion Music Server."
+homepage = "https://example.com/bookish/"        # used in the release README
+repo = "https://github.com/you/bookish"          # used in the release README
+license = "GPL-3.0-or-later"                     # optional licence label
 
 [channels.stable]
 file = "lms-repo.xml"
@@ -109,6 +112,27 @@ output on promotion alongside the plugin zips.
 If the plugin's `install.xml` contains an `<icon>` tag, the icon is copied from
 the source tree into the profile output as `<pluginname>.png` and included in the
 generated repo XML as an `<icon>` url element.
+
+### Release contents
+
+Each plugin zip contains the plugin directory, its `install.xml`, a `LICENSE`
+copied from the plugin's repository, and a generated `README.md` that states the
+plugin name, version, build date, licence, project site and source repository.
+That makes a downloaded zip self-describing rather than just a directory of Perl
+modules.
+
+Optional plugin keys control the generated README:
+
+| Key | Meaning |
+|---|---|
+| `homepage` | end-user project site URL |
+| `repo` | source repository and issue tracker URL |
+| `license` | short licence label, e.g. `GPL-3.0-or-later` |
+| `license_file` | explicit licence file, relative to the plugin source |
+
+The licence file is discovered automatically in the plugin directory or its two
+parent directories (`LICENSE`, `LICENSE.md`, `LICENSE.txt`, `COPYING`,
+`COPYING.md`) when `license_file` is not set.
 
 ## Commands
 
