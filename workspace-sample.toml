@@ -14,6 +14,9 @@ license = "GPL-3.0-or-later"
 path = "../lms-abs-bookish/Audiobookshelf"                                                                                                                                                                                            
 title = "Bookish - Use Audiobookshelf inside LMS"                                                                                                                                                                                            
 desc = "Browse and listen to your Audiobookshelf library through Lyrion Music Server."               
+homepage = "https://bookish.example.com/"
+repo = "https://github.com/you/lms-abs-bookish"
+license = "GPL-3.0-or-later"
 
 [channels.stable]
 file = "lms-repo.xml"
