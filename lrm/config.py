@@ -28,6 +28,10 @@ def load_config(path):
                 ),
                 'title': value.get('title'),
                 'desc': value.get('desc'),
+                'homepage': value.get('homepage'),
+                'repo': value.get('repo'),
+                'license': value.get('license'),
+                'license_file': value.get('license_file'),
             }
         else:
             raise ValueError(

@@ -53,3 +53,95 @@ class TestBuildPlugin:
             config = {'plugins': {'Missing': {'path': '/no/such/path'}}}
             with pytest.raises(FileNotFoundError):
                 build_plugin('Missing', '1.0', config, tmp)
+
+
+class TestReleaseDocs:
+    def _plugin(self, tmp_path, with_license=True):
+        root = tmp_path / 'repo'
+        plugin = root / 'SlimPing'
+        plugin.mkdir(parents=True)
+        (plugin / 'install.xml').write_text(
+            "<?xml version='1.0' encoding='utf-8'?>\n"
+            '<extension><id>TestPlugin</id><version>0.0.0</version></extension>\n',
+            encoding='utf-8',
+        )
+        if with_license:
+            (root / 'LICENSE').write_text(
+                'GNU GENERAL PUBLIC LICENSE\n', encoding='utf-8'
+            )
+        return plugin
+
+    def test_ships_licence_and_generated_readme(self, tmp_path):
+        plugin = self._plugin(tmp_path)
+        config = {
+            'plugins': {
+                'SlimPing': {
+                    'path': str(plugin),
+                    'title': 'SlimPing',
+                    'desc': 'OpenSubsonic gateway for Lyrion',
+                    'homepage': 'https://slimping.example.com/',
+                    'repo': 'https://github.com/example/slimping',
+                    'license': 'GPL-3.0-or-later',
+                }
+            }
+        }
+        zip_path = build_plugin(
+            'SlimPing', '1.2.3', config, str(tmp_path / 'pool')
+        )
+
+        with zipfile.ZipFile(zip_path, 'r') as zf:
+            names = zf.namelist()
+            assert 'SlimPing/LICENSE' in names
+            assert 'SlimPing/README.md' in names
+            assert (
+                zf.read('SlimPing/LICENSE').decode('utf-8')
+                == 'GNU GENERAL PUBLIC LICENSE\n'
+            )
+            readme = zf.read('SlimPing/README.md').decode('utf-8')
+
+        for expected in (
+            'SlimPing',
+            '1.2.3',
+            'https://slimping.example.com/',
+            'https://github.com/example/slimping',
+            'GPL-3.0-or-later',
+        ):
+            assert expected in readme
+
+    def test_readme_without_a_licence_file(self, tmp_path):
+        plugin = self._plugin(tmp_path, with_license=False)
+        config = {'plugins': {'SlimPing': {'path': str(plugin)}}}
+        zip_path = build_plugin(
+            'SlimPing', '0.1', config, str(tmp_path / 'pool')
+        )
+
+        with zipfile.ZipFile(zip_path, 'r') as zf:
+            names = zf.namelist()
+            assert 'SlimPing/README.md' in names
+            assert 'SlimPing/LICENSE' not in names
+            readme = zf.read('SlimPing/README.md').decode('utf-8')
+
+        assert 'source repository' in readme
+
+    def test_explicit_license_file(self, tmp_path):
+        plugin = self._plugin(tmp_path, with_license=False)
+        (tmp_path / 'repo' / 'COPYING').write_text(
+            'custom licence text\n', encoding='utf-8'
+        )
+        config = {
+            'plugins': {
+                'SlimPing': {
+                    'path': str(plugin),
+                    'license_file': '../COPYING',
+                }
+            }
+        }
+        zip_path = build_plugin(
+            'SlimPing', '0.1', config, str(tmp_path / 'pool')
+        )
+
+        with zipfile.ZipFile(zip_path, 'r') as zf:
+            assert (
+                zf.read('SlimPing/LICENSE').decode('utf-8')
+                == 'custom licence text\n'
+            )

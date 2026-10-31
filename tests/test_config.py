@@ -49,3 +49,28 @@ class TestLoadConfig:
         assert config['defaults']['profile'] == 'local'
         assert config['defaults']['channel'] == 'stable'
         assert config['defaults']['keep'] == 3
+
+    def test_optional_release_metadata_is_preserved(self):
+        import tempfile
+
+        tmp = tempfile.NamedTemporaryFile(
+            mode='w', suffix='.toml', delete=False
+        )
+        tmp.write(
+            '[plugins.SlimPing]\n'
+            'path = "../SlimPing"\n'
+            'homepage = "https://slimping.example.com/"\n'
+            'repo = "https://github.com/example/slimping"\n'
+            'license = "GPL-3.0-or-later"\n'
+        )
+        tmp.flush()
+        tmp.close()
+
+        config = load_config(tmp.name)
+        os.unlink(tmp.name)
+
+        plugin = config['plugins']['SlimPing']
+        assert plugin['homepage'] == 'https://slimping.example.com/'
+        assert plugin['repo'] == 'https://github.com/example/slimping'
+        assert plugin['license'] == 'GPL-3.0-or-later'
+        assert plugin['license_file'] is None
